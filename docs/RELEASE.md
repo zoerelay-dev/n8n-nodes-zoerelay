@@ -1,10 +1,44 @@
-# Release and verification
+# Publishing ZoeRelay for n8n
 
-1. Confirm the production ZoeRelay API supports the connector contract, verify the support and privacy links, and complete the n8n test evidence.
-2. After owner authorization, create the public `zoerelay/n8n-nodes-zoerelay` GitHub repository and push the verified connector-only history. Confirm the npm package name and metadata match that repository.
-3. Enable 2FA for the npm maintainer. In the npm package’s publishing settings, configure GitHub Actions Trusted Publishing with owner `zoerelay`, repository `n8n-nodes-zoerelay`, filename `publish.yml`, environment `npm`, and the direct publish permission. Configure the GitHub environment to require maintainer approval. If npm requires a package to exist before the OIDC binding can be created, follow n8n's GitHub Actions provenance instructions for the initial publication using a scoped npm credential, then switch to OIDC and revoke that credential.
-4. Run CI. Create a version tag matching `package.json`, then dispatch **Publish to npm** on the tag once authorized. Check npm provenance refers to the tagged public GitHub commit.
-5. Sign in to the [n8n Creator Portal](https://creators.n8n.io/nodes), choose **Add node**, and enter the exact npm package name. Attach the metadata and the verified test evidence. Ask for review once authorized.
-6. Confirm verification and installation in n8n Cloud and self-hosted n8n. Update the ZoeRelay dashboard listing links and Cloud availability after that confirmation.
+Release `0.1.0` requires approval to expose the source repository and a separate approval to publish the npm package. The package expects the production ZoeRelay API to support its credential test, actions and signed trigger lifecycle.
 
-Technical references [n8n verification](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/verification-guidelines/) · [n8n submission](https://docs.n8n.io/connect/create-nodes/deploy-your-node/submit-community-nodes/) · [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) · [npm provenance](https://docs.npmjs.com/generating-provenance-statements/).
+## GitHub setup
+
+1. Sign in as a maintainer with access to the `zoerelay` account or organization. After authorization, create an empty **public** repository named `n8n-nodes-zoerelay`. Use the audited source-only bundle as the repository history. The `repository.url` in `package.json` must match the final owner and repository, including case.
+2. Enable GitHub Actions. Create an environment named `npm`, allow deployment from the approved version tags, and require a reviewer distinct from the requester where the repository settings allow it. Protect `main` and restrict creation or updates of release tags to release maintainers. Avoid installing optional apps with write access to this repository.
+3. Push the approved source to `main`, confirm the CI run passes, and create `v0.1.0` on that exact commit. The publishing workflow is manual, uses the `npm` environment, and validates that its tag matches the package version.
+
+## First version when the name has no npm package
+
+1. Check the exact name at the public npm registry immediately before publication. A `404` means no package was visible at the time of the request. npm decides whether the name can be claimed when publishing.
+2. Sign in to npm and enable two-factor authentication. If the package settings for Trusted Publishing are unavailable because the package does not exist, create a granular access token for **read and write (publish and stage)** with the shortest available expiry and **Bypass 2FA** for this noninteractive release. Choose a package-restricted token if npm offers the target. For a new unscoped name, selecting **All Packages** may be necessary. Use the dedicated maintainer account and **No access** for organization management.
+3. Enter the token directly into the GitHub `npm` environment secret `NPM_BOOTSTRAP_TOKEN`. Keep it out of repository files, npm configuration, terminal arguments, CI logs and chat.
+4. With publication authorized, run `Publish to npm` on `v0.1.0`, selecting `bootstrap`. The bootstrap step checks the tag and registry `404` again. It publishes the tested tarball from the GitHub-hosted runner with provenance.
+
+```sh
+gh workflow run publish.yml --repo zoerelay/n8n-nodes-zoerelay --ref v0.1.0 -f authentication=bootstrap
+npm view n8n-nodes-zoerelay@0.1.0 version dist.integrity dist.attestations --json
+```
+
+Compare `dist.integrity` with the Actions pack step and verify that npm provenance points to the exact public commit, tag and GitHub Actions run. Test installation from npm in an isolated self-hosted instance. Remove `NPM_BOOTSTRAP_TOKEN` from GitHub and revoke it on npm immediately after the release or an abandoned attempt. If the workflow fails after sending the publish request, check npm for the version before any retry.
+
+## Subsequent versions using OIDC
+
+Open the package's npm settings and add a trusted publisher using these values.
+
+| Setting | Value |
+| --- | --- |
+| Provider | GitHub Actions |
+| Repository owner | `zoerelay` |
+| Repository name | `n8n-nodes-zoerelay` |
+| Workflow filename | `publish.yml` |
+| Environment | `npm` |
+| Allowed action | `npm publish` |
+
+Create the binding within two days of the first **authorized** tokenless publish. npm expires an unvalidated binding after two days. The job uses a GitHub-hosted runner with `id-token: write` and npm `11.21.0`. Dispatch a new, approved version using `authentication=trusted`. npm generates provenance for the public package from its public source. After checking that release, set npm publishing access to require two-factor authentication and disallow tokens. Each published version is immutable. Use a new version for fixes.
+
+## n8n Creator Portal
+
+Sign in to the Creator Portal, choose **Add node** and enter `n8n-nodes-zoerelay`. Review the GitHub repository, npm version and provenance, support and privacy links, and attach the installation and workflow evidence if requested. Submit only after the owner approves. Once n8n verifies the package, confirm discovery and installation in both n8n Cloud and self-hosted n8n with verified community nodes enabled.
+
+[n8n submission](https://docs.n8n.io/connect/create-nodes/deploy-your-node/submit-community-nodes/) · [n8n verification](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/verification-guidelines/) · [npm tokens](https://docs.npmjs.com/creating-and-viewing-access-tokens/) · [npm provenance](https://docs.npmjs.com/generating-provenance-statements/) · [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)

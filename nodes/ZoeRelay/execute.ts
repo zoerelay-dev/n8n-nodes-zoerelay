@@ -34,11 +34,13 @@ export async function executeZoeRelay(context: IExecuteFunctions, available: Res
 			}
 			const options: Omit<IHttpRequestOptions, 'url'> = { qs };
 			if (operation.method) {
+				options.method = operation.method;
+				options.body = body;
+			}
+			if (operation.method && !operation.readOnly) {
 				const key = String(context.getNodeParameter('idempotencyKey', index, '')).trim() ||
 					`n8n:${context.getWorkflow().id ?? 'manual'}:${context.getExecutionId()}:${context.getNode().id}:${index}`;
 				if (!/^[\x21-\x7e]{8,160}$/.test(key)) throw new NodeOperationError(context.getNode(), 'Use 8 to 160 printable ASCII characters without spaces for the idempotency key.', { itemIndex: index });
-				options.method = operation.method;
-				options.body = body;
 				options.headers = { 'Idempotency-Key': key };
 			}
 			const returnAll = operation.paged && context.getNodeParameter('returnAll', index, false);

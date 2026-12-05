@@ -38,6 +38,9 @@ A token is bound to one ZoeRelay workspace. Choose the appropriate credential wh
 | Products | Get, Get Many, Search, Get Inventory Availability | `products:read` |
 | Orders | Get, Get Many, Search by exact order number or external ID, Get Shipment Tracking, Get Customer Order History | `orders:read` |
 | Analytics | Get Support Summary | `analytics:read` |
+| AI | Classify Message | `ai:classify` |
+
+Classify Message accepts up to 2,000 characters and returns an intent such as `ORDER_STATUS` or `PRODUCT_COMPARISON`. It uses ZoeRelay's rule-based classifier without retrieving customer records or invoking an external model. Supply only text authorized for processing. Review n8n's execution retention settings before processing support text.
 
 Lists support a limit or cursor pagination. Each output item links to its originating input. Use an explicit idempotency key derived from the source event when reruns of separate executions must share a write. For multiple input items, supply a unique stable key for each logically distinct write.
 

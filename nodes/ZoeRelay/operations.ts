@@ -15,6 +15,7 @@ type Operation = {
 	action: string;
 	path: string;
 	method?: 'POST' | 'PATCH';
+	readOnly?: true;
 	paged?: boolean;
 	fields?: Field[];
 	body?: IDataObject;
@@ -104,6 +105,9 @@ export const resources: Resource[] = [
 		{ id: 'history', label: 'Get Customer Order History', action: 'Get customer order history', path: '/orders', paged: true, fields: [input('customerId', 'Contact ID', 'query', undefined, true)] },
 		{ id: 'shipment', label: 'Get Shipment Tracking', action: 'Get shipment tracking', path: '/orders/{orderId}', fields: [order], project: ['id', 'orderNumber', 'trackingNumber', 'trackingUrl', 'carrier', 'status', 'updatedAt'] },
 	] },
+	{ id: 'ai', label: 'AI', operations: [
+		{ id: 'classifyMessage', label: 'Classify Message', action: 'Classify a support message', path: '/ai/classify-message', method: 'POST', readOnly: true, fields: [input('text', 'Message', 'body', undefined, true)] },
+	] },
 	{ id: 'analytics', label: 'Analytics', operations: [
 		{ id: 'get', label: 'Get Support Summary', action: 'Get a support summary', path: '/analytics/summary', fields: [input('from', 'From', 'query'), input('to', 'To', 'query')] },
 	] },
@@ -123,6 +127,7 @@ export function resourceProperties(available: Resource[]): INodeProperties[] {
 			displayOptions: { show: { resource: [resource.id] } },
 			options: resource.operations.map(({ id, label, action }) => ({ name: label, value: id, action })).sort((a, b) => a.name.localeCompare(b.name)),
 			default: 'get',
+			...(resource.id === 'ai' ? { default: 'classifyMessage' } : {}),
 		});
 		for (const operation of resource.operations) {
 			const displayOptions = { show: { resource: [resource.id], operation: [operation.id] } };
@@ -150,7 +155,7 @@ export function resourceProperties(available: Resource[]): INodeProperties[] {
 					description: 'Max number of results to return',
 				});
 			}
-			if (operation.method) properties.push({
+			if (operation.method && !operation.readOnly) properties.push({
 				displayName: 'Idempotency Key', name: 'idempotencyKey', type: 'string', default: '', displayOptions,
 				description: 'Stable key for this write across separate executions. Leave blank for an execution-scoped key.',
 			});
