@@ -4,7 +4,7 @@ Release `0.1.0` requires approval to expose the source repository and a separate
 
 ## GitHub setup
 
-1. Sign in as a maintainer with access to the `zoerelay` account or organization. After authorization, create an empty **public** repository named `n8n-nodes-zoerelay`. Use the audited source-only bundle as the repository history. The `repository.url` in `package.json` must match the final owner and repository, including case.
+1. Sign in as the GitHub account `zoerelay-dev`. After authorization, create an empty **public** repository named `n8n-nodes-zoerelay`. Use the audited source-only bundle as the repository history. The `repository.url` in `package.json` must match the final owner and repository, including case.
 2. Enable GitHub Actions. Create an environment named `npm`, allow deployment from the approved version tags, and require a reviewer distinct from the requester where the repository settings allow it. Protect `main` and restrict creation or updates of release tags to release maintainers. Avoid installing optional apps with write access to this repository.
 3. Push the approved source to `main`, confirm the CI run passes, and create `v0.1.0` on that exact commit. The publishing workflow is manual, uses the `npm` environment, and validates that its tag matches the package version.
 
@@ -16,7 +16,7 @@ Release `0.1.0` requires approval to expose the source repository and a separate
 4. With publication authorized, run `Publish to npm` on `v0.1.0`, selecting `bootstrap`. The bootstrap step checks the tag and registry `404` again. It publishes the tested tarball from the GitHub-hosted runner with provenance.
 
 ```sh
-gh workflow run publish.yml --repo zoerelay/n8n-nodes-zoerelay --ref v0.1.0 -f authentication=bootstrap
+gh workflow run publish.yml --repo zoerelay-dev/n8n-nodes-zoerelay --ref v0.1.0 -f authentication=bootstrap
 npm view n8n-nodes-zoerelay@0.1.0 version dist.integrity dist.attestations --json
 ```
 
@@ -29,7 +29,7 @@ Open the package's npm settings and add a trusted publisher using these values.
 | Setting | Value |
 | --- | --- |
 | Provider | GitHub Actions |
-| Repository owner | `zoerelay` |
+| Repository owner | `zoerelay-dev` |
 | Repository name | `n8n-nodes-zoerelay` |
 | Workflow filename | `publish.yml` |
 | Environment | `npm` |

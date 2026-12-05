@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.repository == 'zoerelay/n8n-nodes-zoerelay' && !github.event.repository.private && startsWith(github.ref, 'refs/tags/v')
+    if: github.repository == 'zoerelay-dev/n8n-nodes-zoerelay' && !github.event.repository.private && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment: npm
     permissions:

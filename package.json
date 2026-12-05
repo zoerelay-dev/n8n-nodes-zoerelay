@@ -16,10 +16,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zoerelay/n8n-nodes-zoerelay.git"
+    "url": "git+https://github.com/zoerelay-dev/n8n-nodes-zoerelay.git"
   },
   "bugs": {
-    "url": "https://github.com/zoerelay/n8n-nodes-zoerelay/issues"
+    "url": "https://github.com/zoerelay-dev/n8n-nodes-zoerelay/issues"
   },
   "engines": {
     "node": ">=24"
