@@ -1,0 +1,97 @@
+{
+  "name": "Review newly created support tickets",
+  "nodes": [
+    {
+      "name": "ZoeRelay event",
+      "type": "n8n-nodes-zoerelay.zoeRelayTrigger",
+      "parameters": {
+        "event": "ticket.created"
+      },
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ],
+      "id": "00000000-0000-4000-8000-000000000001",
+      "webhookId": "65345097-439e-4e31-acd1-000000000001"
+    },
+    {
+      "name": "Read the ticket",
+      "type": "n8n-nodes-zoerelay.zoeRelay",
+      "parameters": {
+        "resource": "ticket",
+        "operation": "get",
+        "ticketId": "={{ $json.data.object.id }}"
+      },
+      "typeVersion": 1,
+      "position": [
+        500,
+        300
+      ],
+      "id": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "name": "Prepare support alert",
+      "type": "n8n-nodes-base.set",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "title",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "priority",
+              "name": "priority",
+              "value": "={{ $json.priority }}",
+              "type": "string"
+            },
+            {
+              "id": "ticketId",
+              "name": "ticketId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "typeVersion": 3.4,
+      "position": [
+        760,
+        300
+      ],
+      "id": "00000000-0000-4000-8000-000000000003"
+    }
+  ],
+  "connections": {
+    "ZoeRelay event": {
+      "main": [
+        [
+          {
+            "node": "Read the ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the ticket": {
+      "main": [
+        [
+          {
+            "node": "Prepare support alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

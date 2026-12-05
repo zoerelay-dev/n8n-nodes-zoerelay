@@ -1,0 +1,97 @@
+{
+  "name": "Prepare a contact record for CRM synchronization",
+  "nodes": [
+    {
+      "name": "ZoeRelay event",
+      "type": "n8n-nodes-zoerelay.zoeRelayTrigger",
+      "parameters": {
+        "event": "customer.created"
+      },
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ],
+      "id": "00000000-0000-4000-8000-000000000001",
+      "webhookId": "65345097-439e-4e31-acd1-000000000004"
+    },
+    {
+      "name": "Read the contact",
+      "type": "n8n-nodes-zoerelay.zoeRelay",
+      "parameters": {
+        "resource": "contact",
+        "operation": "get",
+        "customerId": "={{ $json.data.object.id }}"
+      },
+      "typeVersion": 1,
+      "position": [
+        500,
+        300
+      ],
+      "id": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "name": "Map CRM fields",
+      "type": "n8n-nodes-base.set",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "email",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "name",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "contactId",
+              "name": "contactId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "typeVersion": 3.4,
+      "position": [
+        760,
+        300
+      ],
+      "id": "00000000-0000-4000-8000-000000000003"
+    }
+  ],
+  "connections": {
+    "ZoeRelay event": {
+      "main": [
+        [
+          {
+            "node": "Read the contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the contact": {
+      "main": [
+        [
+          {
+            "node": "Map CRM fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

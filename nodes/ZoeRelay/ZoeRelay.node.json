@@ -1,0 +1,21 @@
+{
+  "node": "n8n-nodes-zoerelay.zoeRelay",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": [
+    "Communication",
+    "Sales"
+  ],
+  "resources": {
+    "credentialDocumentation": [
+      {
+        "url": "https://zoerelay.com/api/public/v1/openapi.json"
+      }
+    ],
+    "primaryDocumentation": [
+      {
+        "url": "https://github.com/zoerelay/n8n-nodes-zoerelay#readme"
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "name": "Prepare a new conversation for an intake log",
+  "nodes": [
+    {
+      "name": "ZoeRelay event",
+      "type": "n8n-nodes-zoerelay.zoeRelayTrigger",
+      "parameters": {
+        "event": "conversation.created"
+      },
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ],
+      "id": "00000000-0000-4000-8000-000000000001",
+      "webhookId": "65345097-439e-4e31-acd1-000000000003"
+    },
+    {
+      "name": "Map conversation fields",
+      "type": "n8n-nodes-base.set",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "conversationId",
+              "name": "conversationId",
+              "value": "={{ $json.data.object.id }}",
+              "type": "string"
+            },
+            {
+              "id": "createdAt",
+              "name": "createdAt",
+              "value": "={{ $json.createdAt }}",
+              "type": "string"
+            },
+            {
+              "id": "eventId",
+              "name": "eventId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "typeVersion": 3.4,
+      "position": [
+        500,
+        300
+      ],
+      "id": "00000000-0000-4000-8000-000000000002"
+    }
+  ],
+  "connections": {
+    "ZoeRelay event": {
+      "main": [
+        [
+          {
+            "node": "Map conversation fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

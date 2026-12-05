@@ -1,0 +1,75 @@
+{
+  "name": "Check catalog inventory by product SKU",
+  "nodes": [
+    {
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {},
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ],
+      "id": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "name": "Find product by SKU",
+      "type": "n8n-nodes-zoerelay.zoeRelay",
+      "parameters": {
+        "resource": "product",
+        "operation": "search",
+        "search": "QA-BAG",
+        "limit": 10
+      },
+      "typeVersion": 1,
+      "position": [
+        500,
+        300
+      ],
+      "id": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "name": "Check inventory",
+      "type": "n8n-nodes-zoerelay.zoeRelay",
+      "parameters": {
+        "resource": "product",
+        "operation": "inventory",
+        "productId": "={{ $json.id }}"
+      },
+      "typeVersion": 1,
+      "position": [
+        760,
+        300
+      ],
+      "id": "00000000-0000-4000-8000-000000000003"
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Find product by SKU",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find product by SKU": {
+      "main": [
+        [
+          {
+            "node": "Check inventory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
